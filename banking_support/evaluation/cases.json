@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "cases": [
+    {"id":"p01","message":"Thanks for sorting out my net banking login issue.","customer_name":"Aarav","category":"positive_feedback","sentiment":"positive","kind":"praise"},
+    {"id":"p02","message":"Thanks for resolving my credit card issue.","customer_name":"Priya","category":"positive_feedback","sentiment":"positive","kind":"praise"},
+    {"id":"p03","message":"Your support team was excellent!","customer_name":"","category":"positive_feedback","sentiment":"positive","kind":"praise"},
+    {"id":"p04","message":"I really appreciate the quick help with my transfer.","customer_name":"Neha","category":"positive_feedback","sentiment":"positive","kind":"praise"},
+    {"id":"p05","message":"The login works perfectly now. Thank you!","customer_name":"Dev","category":"positive_feedback","sentiment":"positive","kind":"praise"},
+    {"id":"p06","message":"I'm happy with how you handled my complaint.","customer_name":"Mira","category":"positive_feedback","sentiment":"positive","kind":"praise"},
+    {"id":"p07","message":"Much appreciated, you made the process easy.","customer_name":"","category":"positive_feedback","sentiment":"positive","kind":"praise"},
+    {"id":"p08","message":"Great service. My replacement card arrived and works well.","customer_name":"Kabir","category":"positive_feedback","sentiment":"positive","kind":"praise"},
+    {"id":"n01","message":"My debit card replacement still hasn't arrived.","customer_name":"Priya","category":"negative_feedback","sentiment":"negative","kind":"complaint"},
+    {"id":"n02","message":"My card is blocked and I cannot use it.","customer_name":"Aarav","category":"negative_feedback","sentiment":"negative","kind":"complaint"},
+    {"id":"n03","message":"I have been charged twice for the same transaction.","customer_name":"Dev","category":"negative_feedback","sentiment":"negative","kind":"complaint"},
+    {"id":"n04","message":"My transfer is still pending after three days.","customer_name":"Neha","category":"negative_feedback","sentiment":"negative","kind":"complaint"},
+    {"id":"n05","message":"I'm frustrated that the app keeps rejecting my login.","customer_name":"Mira","category":"negative_feedback","sentiment":"negative","kind":"complaint"},
+    {"id":"n06","message":"Why hasn't my debit card arrived?","customer_name":"","category":"negative_feedback","sentiment":"negative","kind":"complaint"},
+    {"id":"n07","message":"Thanks, but my replacement card still hasn't arrived.","customer_name":"Kabir","category":"negative_feedback","sentiment":"negative","kind":"complaint"},
+    {"id":"n08","message":"My account 123456 has been charged twice.","customer_name":"","category":"negative_feedback","sentiment":"negative","kind":"complaint"},
+    {"id":"q01","message":"Could you check the status of ticket 650932?","customer_name":"Aarav","category":"query","sentiment":"neutral","kind":"status","ticket_number":650932,"expected_status":"Resolved"},
+    {"id":"q02","message":"What is the current status of ticket #784521?","customer_name":"Priya","category":"query","sentiment":"neutral","kind":"status","ticket_number":784521,"expected_status":"Unresolved"},
+    {"id":"q03","message":"I'm frustrated. What's the status of ticket 650932?","customer_name":"Dev","category":"query","sentiment":"negative","kind":"status","ticket_number":650932,"expected_status":"In Progress","fixture_status":"In Progress"},
+    {"id":"q04","message":"What is the status of ticket 999999?","customer_name":"","category":"query","sentiment":"neutral","kind":"unknown","ticket_number":999999},
+    {"id":"q05","message":"What is my ticket status?","customer_name":"Neha","category":"query","sentiment":"neutral","kind":"missing"},
+    {"id":"q06","message":"Please check the status of tickets 650932 and 784521.","customer_name":"Mira","category":"query","sentiment":"neutral","kind":"multiple"},
+    {"id":"q07","message":"650932","customer_name":"Kabir","category":"query","sentiment":"neutral","kind":"status","ticket_number":650932,"expected_status":"Resolved","awaiting_ticket_number":true},
+    {"id":"q08","message":"What are your bank opening hours?","customer_name":"","category":"query","sentiment":"neutral","kind":"unsupported"}
+  ]
+}

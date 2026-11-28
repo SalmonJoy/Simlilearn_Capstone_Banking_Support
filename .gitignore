@@ -1,0 +1,37 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Streamlit credentials and other local environments
+.streamlit/secrets.toml
+.streamlit/secrets.*.toml
+venv/
+env/
+.envrc
+
+# Build, test, and editor output
+build/
+dist/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.tox/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local course brief; the README contains the runnable project documentation.
+/Capstone_Problem_Statement_*.docx
