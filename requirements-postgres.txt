@@ -1,0 +1,2 @@
+# Optional migration driver; not required to run the SQLite application.
+psycopg[binary]==3.3.9

@@ -357,12 +357,106 @@ their own default reasoning settings. Wording, availability, and classification
 accuracy can vary. No paid model fallback is configured. Secrets, virtual
 environments, and the database are gitignored.
 
+## Optional SQLite-to-PostgreSQL migration
+
+`scripts/migrate_sqlite_to_postgres.py` copies the existing BankCare schema and
+data into PostgreSQL for a future switch. **It does not change the running app's
+backend:** `TicketRepository` and `TraceStore` still use SQLite. A PostgreSQL
+repository/trace-store adapter is a separate implementation step before cutover;
+setting `POSTGRES_DSN` alone does not switch the app.
+The future adapter must qualify table names with the chosen schema (for example
+`bankcare.support_tickets`) or explicitly configure its connection search path.
+
+The migration covers all seven tables: tickets, execution runs, trace events,
+ticket actions, evaluation batches/cases, and response feedback. IDs, request IDs,
+relationships, Unicode text, timestamps, and serialized JSON are preserved.
+PostgreSQL timestamps and JSON payload columns intentionally remain `TEXT` to
+retain the current storage format. See the target DDL in
+[`migrations/postgresql/001_initial.sql`](migrations/postgresql/001_initial.sql).
+
+### Preflight and copy
+
+1. Stop Streamlit and other writers for the final migration, back up the SQLite
+   database using SQLite's backup facility, and create a PostgreSQL database.
+   The script creates a **new schema**, defaulting to `bankcare`, inside that
+   database; it does not create the database itself.
+2. Inspect the source without connecting to PostgreSQL or installing its driver:
+
+   ```powershell
+   .venv\Scripts\python.exe -m scripts.migrate_sqlite_to_postgres --source data/support.db --dry-run
+   ```
+
+3. Install the optional driver:
+
+   ```powershell
+   uv pip install --python .venv\Scripts\python.exe -r requirements-postgres.txt
+   ```
+
+4. Privately add `POSTGRES_DSN` to `.env` or your process environment. Use a libpq
+   connection string/URL for your actual database, including TLS settings where
+   appropriate. Do not commit this value or pass a password on the command line.
+5. Run the copy:
+
+   ```powershell
+   .venv\Scripts\python.exe -m scripts.migrate_sqlite_to_postgres --source data/support.db --schema bankcare
+   ```
+
+Omit `--source` to use the existing `DATABASE_PATH` setting. Explicit source paths
+are relative to the current working directory. `--batch-size` defaults to 1,000
+and accepts 1–10,000 rows. Output contains table counts and migration metadata,
+never connection strings or customer rows.
+
+### Guarantees and boundaries
+
+- Opens SQLite read-only and reads all tables from one transaction snapshot.
+  Later SQLite writes are not included; stopping writers avoids losing new
+  changes during a future cutover.
+- Refuses an existing target schema. There is no overwrite, truncate, upsert,
+  or merge mode. After a successful migration, rerunning with the same schema
+  fails; choose a new schema for an intentional new snapshot.
+- Creates schema/tables and copies rows in one PostgreSQL transaction. Every
+  batch is checked field by field, and final row counts are verified before
+  committing. Ordinary failures roll back the new schema and all copied data.
+  If the connection fails during commit, inspect the target before retrying
+  because the commit outcome can be uncertain.
+- Preserves original event/action/feedback IDs and advances identity sequences
+  beyond SQLite's previous AUTOINCREMENT high-water marks, including deleted IDs.
+- Supports early databases with only a subset of the seven known tables:
+  missing tables are created empty and identified in the report. Rejects unknown
+  tables, changed columns/primary keys, and null primary keys instead of silently
+  dropping or guessing schema changes. Custom indexes/triggers are not copied.
+- A dry run checks source structure/counts, not PostgreSQL connectivity or every
+  target type/constraint. Data incompatible with PostgreSQL (for example NUL bytes
+  in text) causes the copy to fail and roll back.
+
+The original SQLite database remains the rollback source. This is a snapshot
+migration, not ongoing replication. Once a future PostgreSQL application starts
+accepting writes, those changes will need explicit reconciliation to roll back.
+
+### Migration tests
+
+The normal offline suite tests source preflight without requiring PostgreSQL.
+Real migration tests are opt-in:
+
+```powershell
+# Point BANKCARE_TEST_POSTGRES_DSN at a disposable test PostgreSQL database.
+.venv\Scripts\python.exe -m pytest -q tests/test_postgres_migration.py
+```
+
+Those tests create uniquely named schemas, verify they did not already exist,
+and remove only their test schemas afterward. They verify complete copying,
+Unicode/JSON preservation, identity sequences, existing-schema refusal, rollback,
+and partial-source handling. Without the test DSN or optional driver, the live
+tests are skipped. GitHub Actions also runs them against a disposable PostgreSQL
+17 service; no production credentials or OpenRouter calls are involved.
+
 ## Contributing and GitHub setup
 
 Read [AGENTS.md](AGENTS.md) for module conventions, testing, and contribution guidance.
 GitHub Actions runs the offline suite on Python 3.11 for Ubuntu and Windows on
 pushes and pull requests. No OpenRouter credentials are needed for CI. Live model
-checks and evaluations are deliberately manual.
+checks and evaluations are deliberately manual. A separate CI job tests the
+optional PostgreSQL migration against a disposable database service.
 
 To publish an existing local checkout, create an empty GitHub repository without
 initializing a README, then substitute its URL below:
